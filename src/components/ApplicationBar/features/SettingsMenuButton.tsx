@@ -105,14 +105,15 @@ export default function SettingsMenuButton({ children }: { children?: ReactNode 
               border: '1px solid #89AEDB',
               borderRadius: '12px',
               boxShadow: 'none',
-              overflow: 'hidden',
+              overflowX: 'hidden',
+              overflowY: 'auto',
             },
           },
         }}
         variant="menu"
         onClose={handleCloseMenu}
       >
-        <ListSubheader id={themeHeadingId} disableSticky sx={{ lineHeight: '32px', bgcolor: 'transparent' }}>
+        <ListSubheader role="presentation" id={themeHeadingId} disableSticky sx={{ lineHeight: '32px', bgcolor: 'transparent' }}>
           {theme.label}
         </ListSubheader>
         {theme.options.map((option) => {
