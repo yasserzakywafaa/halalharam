@@ -1,14 +1,27 @@
-import { useState, type MouseEvent, type ReactNode } from 'react'
+import { useState, type MouseEvent, type ReactNode, useId } from 'react'
 import type { Locale } from '../../../lib/application/shared/types.ts'
-import { Box, Typography } from '@mui/material'
-import { RefreshOutlined, Settings } from '@mui/icons-material'
+import { Box, Divider, ListItemIcon, ListSubheader, Typography } from '@mui/material'
+import {
+  CheckRounded,
+  DarkModeOutlined,
+  LightModeOutlined,
+  RefreshOutlined,
+  Settings,
+  SettingsBrightnessOutlined,
+} from '@mui/icons-material'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import { useTheme } from '@mui/material/styles'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@yasserzakywafaa/client-core/web/i18n'
-import { ThemeSwitcher } from '@yasserzakywafaa/client-core/web'
+import { useThemeSwitcher } from '@yasserzakywafaa/client-core/web'
 import { useColorMode, useLocale } from '../../../lib/application/AppContextProviders.tsx'
+
+const THEME_ICONS = {
+  system: SettingsBrightnessOutlined,
+  light: LightModeOutlined,
+  dark: DarkModeOutlined,
+}
 
 /**
  * Same gear menu as aodit / talepod / the boilerplate SettingsMenuButton.
@@ -21,6 +34,9 @@ export default function SettingsMenuButton({ children }: { children?: ReactNode 
   const { setLanguage } = useLocale()
   const muiTheme = useTheme()
   const [element, setElement] = useState<HTMLElement | null>(null)
+  // Headless client-core theme state: each option is its own menu item so arrow keys reach it.
+  const theme = useThemeSwitcher({ value: themePreference, onChange: setThemePreference, t })
+  const themeHeadingId = useId()
   const isOpen = Boolean(element)
   const dark = muiTheme.palette.mode === 'dark'
   const accentColor = muiTheme.palette.primary.main
@@ -96,11 +112,32 @@ export default function SettingsMenuButton({ children }: { children?: ReactNode 
         variant="menu"
         onClose={handleCloseMenu}
       >
-        <ThemeSwitcher
-          value={themePreference}
-          onChange={setThemePreference}
-          accentColor={accentColor}
-        />
+        <ListSubheader id={themeHeadingId} disableSticky sx={{ lineHeight: '32px', bgcolor: 'transparent' }}>
+          {theme.label}
+        </ListSubheader>
+        {theme.options.map((option) => {
+          const Icon = THEME_ICONS[option.value]
+          return (
+            <MenuItem
+              key={option.value}
+              role="menuitemradio"
+              aria-describedby={themeHeadingId}
+              aria-checked={option.selected}
+              selected={option.selected}
+              sx={{ color: menuFg, py: 1.25 }}
+              onClick={option.select}
+            >
+              <ListItemIcon>
+                <Icon fontSize="medium" sx={{ color: iconFg }} />
+              </ListItemIcon>
+              <Typography variant="body1" sx={{ flex: 1, color: menuFg }}>
+                {option.label}
+              </Typography>
+              {option.selected && <CheckRounded fontSize="small" sx={{ ml: 2, color: accentColor }} />}
+            </MenuItem>
+          )
+        })}
+        <Divider />
 
         <LanguageSwitcher
           styles={{ ...buttonHoverStylePrimary }}

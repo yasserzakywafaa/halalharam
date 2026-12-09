@@ -197,7 +197,10 @@ test('settings keep client-core switchers and a plain-explanations toggle', () =
   assert.match(settings, /ThemeSwitcher/)
   assert.match(settings, /LanguageSwitcher/)
   assert.match(settings, /@yasserzakywafaa\/client-core\/web/)
-  assert.match(settings, /accentColor=\{accentColor\}/)
+  // Theme choices are radio menu items (client-core useThemeSwitcher) so arrow keys reach them.
+  assert.match(settings, /useThemeSwitcher\(/)
+  assert.match(settings, /role="menuitemradio"/)
+  assert.match(settings, /color: accentColor/)
   assert.match(settings, /palette\.primary\.main/)
   assert.doesNotMatch(settings, /#14315D/)
   assert.doesNotMatch(settings, /plainExplanations|<Switch/)
