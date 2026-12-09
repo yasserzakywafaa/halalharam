@@ -127,6 +127,10 @@ export default function SettingsMenuButton({ children }: { children?: ReactNode 
               selected={option.selected}
               sx={{ color: menuFg, py: 1.25 }}
               onClick={option.select}
+              // Enter selects and closes (WAI-ARIA menu pattern); Space selects and keeps the menu open.
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') handleCloseMenu()
+              }}
             >
               <ListItemIcon>
                 <Icon fontSize="medium" sx={{ color: iconFg }} />
