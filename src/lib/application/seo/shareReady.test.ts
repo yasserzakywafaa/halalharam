@@ -197,11 +197,13 @@ test('settings keep client-core switchers and a plain-explanations toggle', () =
   assert.match(settings, /ThemeSwitcher/)
   assert.match(settings, /LanguageSwitcher/)
   assert.match(settings, /@yasserzakywafaa\/client-core\/web/)
-  // Theme choices are radio menu items (client-core useThemeSwitcher) so arrow keys reach them.
-  assert.match(settings, /useThemeSwitcher\(/)
-  assert.match(settings, /role="menuitemradio"/)
-  assert.match(settings, /color: accentColor/)
-  assert.match(settings, /palette\.primary\.main/)
+  // The gear opens client-core's SettingsPanel; the pill ThemeSwitcher uses palette.primary.main
+  // (no accentColor override) and language is a segmented row.
+  assert.match(settings, /<SettingsPanel\b/)
+  assert.match(settings, /<SettingsPanelRow\b/)
+  assert.match(settings, /variant='segmented'/)
+  assert.doesNotMatch(settings, /accentColor=/)
+  assert.doesNotMatch(settings, /MenuItem|role="menuitemradio"/)
   assert.doesNotMatch(settings, /#14315D/)
   assert.doesNotMatch(settings, /plainExplanations|<Switch/)
   assert.match(card, /verdict\.gloss/)
