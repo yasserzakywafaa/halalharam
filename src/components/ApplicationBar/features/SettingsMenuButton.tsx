@@ -133,11 +133,20 @@ export default function SettingsMenuButton({ children }: { children?: ReactNode 
               aria-checked={option.selected}
               selected={option.selected}
               sx={{ color: menuFg, py: 1.25 }}
-              onClick={option.select}
+              onClick={(event) => {
+                // MUI clicks on every Enter keydown: skip auto-repeat, so holding Enter on Settings cannot pick a theme.
+                if (event.currentTarget.dataset.enterRepeat) {
+                  delete event.currentTarget.dataset.enterRepeat
+                  return
+                }
+                option.select()
+              }}
               // Enter selects on press and closes on release, so a held Enter cannot reopen the menu;
               // Space selects and keeps the menu open (WAI-ARIA menu pattern).
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.repeat) event.currentTarget.dataset.enterDown = 'true'
+                if (event.key !== 'Enter') return
+                if (event.repeat) event.currentTarget.dataset.enterRepeat = 'true'
+                else event.currentTarget.dataset.enterDown = 'true'
               }}
               onKeyUp={(event) => {
                 if (event.key === 'Enter' && event.currentTarget.dataset.enterDown) handleCloseMenu()
