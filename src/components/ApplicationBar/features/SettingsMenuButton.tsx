@@ -37,6 +37,14 @@ export default function SettingsMenuButton({ children }: { children?: ReactNode 
   // Headless client-core theme state: each option is its own menu item so arrow keys reach it.
   const theme = useThemeSwitcher({ value: themePreference, onChange: setThemePreference, t })
   const themeHeadingId = useId()
+  // MUI activates menu items on every Enter keydown; drop auto-repeat so a held Enter
+  // (e.g. the one that opened the menu) cannot pick a theme or trigger an action.
+  const stopEnterRepeat = (event: { key: string; repeat: boolean; preventDefault: () => void; stopPropagation: () => void }) => {
+    if (event.key === 'Enter' && event.repeat) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
   const isOpen = Boolean(element)
   const dark = muiTheme.palette.mode === 'dark'
   const accentColor = muiTheme.palette.primary.main
@@ -99,7 +107,7 @@ export default function SettingsMenuButton({ children }: { children?: ReactNode 
         elevation={0}
         slotProps={{
           list: {
-            'aria-labelledby': 'settings-button',
+            'aria-labelledby': 'settings-button', onKeyDownCapture: stopEnterRepeat,
             sx: { py: 1.25, bgcolor: 'transparent' },
           },
           paper: {
@@ -133,20 +141,11 @@ export default function SettingsMenuButton({ children }: { children?: ReactNode 
               aria-checked={option.selected}
               selected={option.selected}
               sx={{ color: menuFg, py: 1.25 }}
-              onClick={(event) => {
-                // MUI clicks on every Enter keydown: skip auto-repeat, so holding Enter on Settings cannot pick a theme.
-                if (event.currentTarget.dataset.enterRepeat) {
-                  delete event.currentTarget.dataset.enterRepeat
-                  return
-                }
-                option.select()
-              }}
+              onClick={option.select}
               // Enter selects on press and closes on release, so a held Enter cannot reopen the menu;
               // Space selects and keeps the menu open (WAI-ARIA menu pattern).
               onKeyDown={(event) => {
-                if (event.key !== 'Enter') return
-                if (event.repeat) event.currentTarget.dataset.enterRepeat = 'true'
-                else event.currentTarget.dataset.enterDown = 'true'
+                if (event.key === 'Enter') event.currentTarget.dataset.enterDown = 'true'
               }}
               onKeyUp={(event) => {
                 if (event.key === 'Enter' && event.currentTarget.dataset.enterDown) handleCloseMenu()
